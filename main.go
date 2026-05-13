@@ -4,7 +4,16 @@ import (
 	"fmt"
 )
 
+type person struct {
+	name string
+	age  int
+	Address Address
+}
 
+type Address struct {
+	street string
+	city   string
+}
 
 func main()  {
 
@@ -40,6 +49,25 @@ func main()  {
 			fmt.Printf("%d: %s -> %d\n", i, w, count[w])
 		} // count = {"go":2, "is":1, "great":1}
 
+
+
+		u1 := person{name: "Alice", age: 30, Address: Address{street: "123 Main St", city: "Anytown"}}
+
+		u1.name = "Bob"
+		fmt.Println(u1) // {Bob 40 {123 Main St Anytown}}
+		attemptAgeChange(u1) // This will not change u1's age and u1 will still have age 30 because the person struct is passed by value to the changeAge function, meaning a copy of u1 is created and modified within the function, leaving the original u1 unchanged.
+		fmt.Println(u1) // {Bob 40 {123 Main St Anytown}}
+		changeAge(&u1) // This will change u1's age because it's passed by reference meaning a pointer to u1 is passed to the changeAge function, allowing the function to modify the original u1's age.
+		fmt.Println(u1) // {Bob 25 {123 Main St Anytown}}
+
+}
+
+func attemptAgeChange(user person)  {
+	user.age = 40
+}
+
+func changeAge(user *person)  {
+	user.age = 25
 }
 
 
