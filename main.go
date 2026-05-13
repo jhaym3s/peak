@@ -22,7 +22,8 @@ type User struct {
 
 	func main()  {
 
-		var v any = "hello" // Asserting — panics if wrong type s := v.(string) fmt.Println(s) // "hello"
+		var v any = "hello" // Asserting — panics if wrong 
+		// type s := v.(string) fmt.Println(s) // "hello"
 		// Safe assertion — comma-ok idiom (never panics)
 		s, ok := v.(string)
 		if ok { fmt.Println("it's a string:", s) } else { fmt.Println("not a string") }	
