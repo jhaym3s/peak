@@ -1,9 +1,16 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"math"
 )
+
+type User struct {	
+	ID   int
+	Name string
+	Age  int
+}
 
 
 	type Shape interface {
@@ -39,3 +46,29 @@ import (
 	
 	
 	
+
+		type UserStore interface { 
+		GetUser(id int) (User, error) 
+		SaveUser(u User) error 
+		DeleteUser(id int) error 
+		} // Real database implementation 
+		
+		
+		
+		 type PostgresStore struct{ db *sql.DB } 
+		 func (p PostgresStore) GetUser(id int) (User, error) { 
+			 var u User
+			 err := p.db.QueryRow("SELECT id, name, age FROM users WHERE id = ?", id).Scan(&u.ID, &u.Name, &u.Age)
+			 if err != nil {
+				 return User{}, err
+			 }
+			 return u, nil
+		 } 
+		 func (p PostgresStore) SaveUser(u User) error { 
+			 _, err := p.db.Exec("INSERT INTO users (id, name, age) VALUES (?, ?, ?)", u.ID, u.Name, u.Age)
+			 return err
+		 } 
+		 func (p PostgresStore) DeleteUser(id int) error { 
+			 _, err := p.db.Exec("DELETE FROM users WHERE id = ?", id)
+			 return err
+		 }
