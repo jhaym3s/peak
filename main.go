@@ -2,52 +2,34 @@ package main
 
 import (
 	"fmt"
+	"math"
 )
 
-type user struct{
-	name string 
-	age int
-}
 
-
-type Rectangle struct { 
-	Width, Height float64 
-}
 
 func main()  {
-
-	fmt.Println("Hello, World!")
-
-	rect := Rectangle{Width: 10, Height: 5} 
-	fmt.Println(rect.Area()) // 50 
-	fmt.Println(rect.Perimeter()) // 30
-
-
-	d := Dog{Animal: Animal{
-	Name: "Rex"}, 
-	Breed: "Labrador"} // Dog "inherits" Animal's fields and methods 
-	fmt.Println(d.Name) // "Rex" — promoted field 
-	fmt.Println(d.Speak()) // "Rex makes a sound" — promoted method
+		printInfo(Circle{Radius: 5}) // works 
+		printInfo(Rect{Width: 3, Height: 4}) // if you comment out the Perimeter method for Rect, you get an error here because Rect no longer satisfies Shape
 
 }
 
-func (r Rectangle) Area() float64 {
-return r.Width * r.Height 
-} 
+type Shape interface {
+Area() float64 
+Perimeter() float64 } // Any type with these two methods satisfies Shape 
+type Circle struct { Radius float64 } 
+type Rect struct { Width, Height float64 } 
 
-func (r Rectangle) Perimeter() float64 { 
-	return 2 * (r.Width + r.Height) 
+func (c Circle) Area() float64 { return math.Pi * c.Radius * c.Radius } 
+
+func (c Circle) Perimeter() float64 { return 2 * math.Pi * c.Radius } 
+
+func (r Rect) Area() float64 { return r.Width * r.Height } 
+
+func (r Rect) Perimeter() float64 { return 2 * (r.Width + r.Height) } // A function that works on ANY Shape 
+
+func printInfo(s Shape) { 
+	fmt.Printf("area=%.2f perim=%.2f\n", s.Area(), s.Perimeter()) 
 	} 
-
-	type Animal struct { 
-		Name string 
-	} 
 	
 	
-	func (a Animal) Speak() string { return a.Name + " makes a sound" } 
 	
-	type Dog struct {
-		Animal // embedded — no field name, just the type
-		Breed string } 
-
-
