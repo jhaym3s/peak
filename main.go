@@ -20,8 +20,13 @@ type User struct {
 	type Rect struct { Width, Height float64 } 
 
 
-
 	func main()  {
+
+		var v any = "hello" // Asserting — panics if wrong type s := v.(string) fmt.Println(s) // "hello"
+		// Safe assertion — comma-ok idiom (never panics)
+		s, ok := v.(string)
+		if ok { fmt.Println("it's a string:", s) } else { fmt.Println("not a string") }	
+
 
 			printInfo(Circle{Radius: 5}) // works 
 			printInfo(Rect{Width: 3, Height: 4}) // if you comment out the Perimeter method for Rect, you get an error here because Rect no longer satisfies Shape
@@ -29,6 +34,20 @@ type User struct {
 		var _ Shape = Circle{} // compile-time assertion that Circle satisfies Shape
 		var _ Shape = Rect{} // compile-time assertion that Rect satisfies Shape
 	}
+
+
+
+	// io.Reader — anything you can read bytes from 
+	type Reader interface { Read(p []byte) (n int, err error) } 
+	// Satisfied by: os.File, 
+	// http.Request.Body, bytes.Buffer, 
+	// // strings.Reader, gzip.Reader, net.Conn … 
+	// // io.Writer — anything you can write bytes to 
+	type Writer interface { Write(p []byte) (n int, err error) } 
+	// Satisfied by: os.File, http.ResponseWriter, bytes.Buffer, 
+	// // os.Stdout, gzip.Writer … 
+	// // fmt.Stringer — anything with a string representation 
+	type Stringer interface { String() string }
 
 
 
