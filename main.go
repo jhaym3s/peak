@@ -14,10 +14,29 @@ type User struct {
 	gender *string
 }
 
+type Node struct{ 
+	Val int 
+}
+
+func (n *Node) Value() int { 
+	if n == nil { return 0 } 
+	return n.Val }
+
 
 func main()  {
 		u1 := User{Name: "Alice", Age: 30}
 		fmt.Printf("User: %+v\n", u1) //User: {Name:Alice Age:30 gender:<nil>}
+
+
+		nums := []int{1, 2, 3}
+		ptrs := []*int{}
+
+		for _, n := range nums {
+			ptrs = append(ptrs, &n) // &n is the address of the loop variable
+			fmt.Println("ptrs", ptrs) // ptrs [0xc0000160b8 0xc0000160b8 0xc0000160b8]
+		}
+
+
 		
 		y := &x
 		fmt.Printf("The address of x is %d\n",y)
@@ -99,3 +118,10 @@ func sendEmail(u UserProfile)        { /* ... */ }
 //A *string can be nil (absent) or point to a value. A plain string can't express "not set".
 
 //MARK: check user := User struct up 
+
+
+
+
+// MARK: stacks and Heaps
+//Stack: local variables, function calls, return addresses. Fast access, limited size.
+//Heap: dynamically allocated memory (e.g., via new or make). Larger, but slower access. Used for data that outlives function calls or is too big for the stack.
