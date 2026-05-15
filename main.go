@@ -1,40 +1,101 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 )
 
-type error interface {
-	Error() string
+
+var x int = 20
+
+
+type User struct {
+	Name string
+	Age int
+	gender *string
 }
 
-// MARK: - %V and %w Both format an error's message into a new error string, but they differ in one critical way: %w preserves the original error, %v discards it.
-// this if for wrapping errors, which is a common pattern in Go for adding context to an error while still retaining the original error for later inspection. When you use %w, you can later check if the original error is present in the wrapped error using errors.Is or errors.As, which allows for more robust error handling. On the other hand, %v simply formats the error message into a new string and does not retain any information about the original error, making it less useful for error handling and debugging.
 
 func main()  {
+		u1 := User{Name: "Alice", Age: 30}
+		fmt.Printf("User: %+v\n", u1) //User: {Name:Alice Age:30 gender:<nil>}
 		
-	err1 := errors.New("something went wrong")//Fixed message that never changes. Good for sentinel errors (see next tab).
-	// fmt.Errorf — formatted message with context
-	err2 := fmt.Errorf("user %d not found", 24)//Dynamic message that can include context. Good for wrapping other errors with additional information.
-	// Both satisfy the error interface 
-	fmt.Println(err1.Error()) // "something went wrong" 
-	fmt.Println(err2) // fmt auto-calls .Error()
+		y := &x
+		fmt.Printf("The address of x is %d\n",y)
+		fmt.Printf("getting x value from address is %d\n",*y)
+		fmt.Printf("The value of x is %d\n",x)
+		x = 30
+		fmt.Printf("The value of x is %d\n",x)
+		changeX()
+		number := 5
+		doubleX(number)
+		fmt.Printf("The value of number is %d\n",number)
+		// The value of number is 5 is printed because the doubleX function takes a copy of the value of number and modifies it, but does not affect the original variable in the main function.
+	}
 
-
-
-
-
-	var ErrNotFound = errors.New("not found") // Wrapped three layers deep 
-	err := fmt.Errorf("layer3: %w", fmt.Errorf("layer2: %w", fmt.Errorf("layer1: %w", ErrNotFound)))
-	fmt.Println(errors.Is(err, ErrNotFound)) // true — unwraps all layers
-	fmt.Println(err == ErrNotFound) // false — only checks the surface
-	fmt.Println(err) // "layer3: layer2: layer1: not found"
+	func changeX()  {
+		x = 40
+		fmt.Printf("The value of x is %d\n",x)
+		// The value of x is 40 is printed because x is a global variable and can be accessed and modified by any function in the program.
 	}
 
 
 
+//MARK: wHEN TO USE POINTERS IN GO
 
-	//errors.Is — is this specific error in the chain?
-	//errors.As — is there an error of this type in the chain?
+//MARK: Mutation needed
+//A method or function must modify the original struct — use a pointer receiver or pointer param.
 
+//EXAMPLE
+	func doubleX(w int)  {
+		w = w * 2
+		fmt.Printf("The value of w is %d\n",w)
+		// The value of w is 10 is printed because the doubleX function takes a copy of the value of number (which is 5) and modifies it, but does not affect the original variable in the main function.
+	}
+
+
+//MARK: Large structs
+// Avoid copying big structs on every function call. A pointer is always 8 bytes regardless of struct size.
+
+type UserProfile struct {
+    Name        string
+    Bio         string
+    Avatar      [1024]byte   // 1KB of image data
+    Posts       [500]string  // 500 posts
+    Followers   [10000]int   // 10,000 follower IDs
+    Settings    [100]string  // 100 settings
+    // ... total: potentially hundreds of MB 
+}
+
+// WITHOUT pointer — full struct copied every single call
+func getUserAge(u UserProfile) string { return u.Name }
+func validate(u UserProfile) bool    { return u.Name != "" }
+func saveToDb(u UserProfile)         { /* ... */ }
+func sendEmail(u UserProfile)        { /* ... */ }
+
+//  profile := UserProfile{ /* hundreds of KB */ }
+
+// getUserAge(profile)  // copy #1 — hundreds of KB
+// validate(profile)    // copy #2 — hundreds of KB
+// saveToDb(profile)    // copy #3 — hundreds of KB
+// sendEmail(profile)   // copy #4 — hundreds of KB
+
+
+
+// WITH pointer — only 8 bytes passed every call
+
+// func getUserAge(u *UserProfile) string { return u.Name }
+// func validate(u *UserProfile) bool    { return u.Name != "" }
+// func saveToDb(u *UserProfile)         { /* ... */ }
+// func sendEmail(u *UserProfile)        { /* ... */ }
+
+// profile := UserProfile{ /* hundreds of KB */ }
+
+// getUserAge(&profile)  // 8 bytes passed
+// validate(&profile)    // 8 bytes passed
+// saveToDb(&profile)    // 8 bytes passed
+// 	sendEmail(&profile)   // 8 bytes passed
+
+//MARK: Optional values
+//A *string can be nil (absent) or point to a value. A plain string can't express "not set".
+
+//MARK: check user := User struct up 
